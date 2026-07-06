@@ -1,0 +1,7 @@
+{
+  "pipeline": "Multi-Hop RAG (decompose + iterative retrieve)",
+  "faithfulness": 1.0,
+  "answer_relevancy": 0.7159031002470618,
+  "context_precision": 0.9999999999888889,
+  "context_recall": 0.7233333333333334
+}

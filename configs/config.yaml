@@ -1,0 +1,75 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# configs/config.yaml
+#
+# Central configuration for AdaptiveRAG.
+#
+# Every value here matches the hardcoded default in the corresponding
+# src/ module (see comments). This file is NOT currently auto-loaded by
+# src/ code — each module exposes its defaults as a DEFAULT_* constant
+# and accepts overrides as function/constructor arguments. This file
+# exists as:
+#   (a) a single human-readable reference for what every default is,
+#   (b) a starting point for adding real YAML-driven config loading
+#       (e.g. via PyYAML + a small `load_config()` helper) if you want
+#       to stop passing parameters by hand in notebooks,
+#   (c) the place to record values for ablation studies / experiment
+#       tracking in your report.
+#
+# If you wire this up to actually drive the code, the natural place is a
+# new src/config.py with a load_config(path) -> dict function, then pass
+# config["retrieval"]["top_k"] etc. into the existing constructors instead
+# of relying on the DEFAULT_* constants.
+# ──────────────────────────────────────────────────────────────────────────────
+
+# ── LLM (src/generation/llm_handler.py) ───────────────────────────────────────
+llm:
+  provider: ollama            # "openai" or "ollama"
+  model_name: llama3.1:8b   # openai default; use "llama3" for ollama
+  temperature: 0.0            # deterministic — important for reproducible RAGAS evaluation
+
+# ── Ingestion (src/ingestion/chunker.py, embedder.py) ─────────────────────────
+ingestion:
+  chunk_size: 512
+  chunk_overlap: 50
+  embedding_model: sentence-transformers/all-MiniLM-L6-v2
+  embedding_device: cpu       # change to "cuda" if a GPU is available
+
+# ── Retrieval (src/retrieval/vector_store.py) ─────────────────────────────────
+retrieval:
+  top_k: 5                    # default retriever fan-out (similarity_search / get_retriever)
+  faiss_index_path: data/faiss_index
+
+# ── Re-ranking (src/retrieval/reranker.py) ────────────────────────────────────
+reranker:
+  model_name: cross-encoder/ms-marco-MiniLM-L-6-v2
+
+# ── Multi-hop retrieval (src/retrieval/multihop.py) ───────────────────────────
+multihop:
+  max_hops: 3
+  top_k_per_hop: 3
+
+# ── Adaptive routing (src/adaptive/strategy_selector.py, complexity_classifier.py)
+adaptive:
+  use_heuristic_classifier: false   # false = LLM classifier (default), true = rule-based
+  top_k_simple: 5                   # chunks retrieved for the SIMPLE tier (no rerank)
+  top_k_rerank: 5                   # chunks kept after rerank for the MODERATE tier
+  # max_hops / top_k_per_hop for the COMPLEX tier are shared with the
+  # `multihop` section above — AdaptiveRAG's constructor forwards them
+
+# ── Evaluation (src/evaluation/ragas_eval.py) ─────────────────────────────────
+evaluation:
+  framework: ragas
+  metrics:
+    - faithfulness
+    - answer_relevancy
+    - context_precision
+    - context_recall
+  dataset: hotpotqa            # planned full benchmark dataset (Notebook 04 uses a small custom set)
+
+# ── Paths ──────────────────────────────────────────────────────────────────────
+paths:
+  data_dir: data/
+  raw_data_dir: data/raw/
+  processed_data_dir: data/processed/
+  results_dir: data/
+  final_results_path: data/final_comparison.json

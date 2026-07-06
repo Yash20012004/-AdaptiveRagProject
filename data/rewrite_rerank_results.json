@@ -1,0 +1,7 @@
+{
+  "pipeline": "Rewrite + Rerank RAG",
+  "faithfulness": 1.0,
+  "answer_relevancy": 0.5859714570890042,
+  "context_precision": 0.7499999999583333,
+  "context_recall": 0.78
+}
